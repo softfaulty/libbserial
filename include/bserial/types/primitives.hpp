@@ -15,7 +15,8 @@ namespace bserial {
 
 // avoiding long double because of padding
 template <typename T>
-concept primitive = std::integral<T> || std::same_as<T, float> || std::same_as<T, double>;
+concept primitive = std::integral<T> || std::same_as<T, std::byte> || std::same_as<T, float> ||
+                    std::same_as<T, double>;
 
 template <primitive T> void write(buffer& out, T value, std::endian order = std::endian::little) {
     auto bytes = std::bit_cast<std::array<std::byte, sizeof(T)>>(value);
