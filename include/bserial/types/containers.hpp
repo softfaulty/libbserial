@@ -9,6 +9,7 @@
 
 #include "bserial/core/buffer.hpp"
 #include "bserial/core/reader.hpp"
+#include "bserial/serialization/traits.hpp"
 #include "bserial/types/primitives.hpp"
 #include "bserial/types/strings.hpp"
 
@@ -28,6 +29,9 @@ template <typename T, std::size_t N> inline constexpr bool is_array<std::array<T
 template <typename T>
     requires detail::is_vector<std::vector<T>>
 void write(buffer& out, const std::vector<T>& items, std::endian order = std::endian::little);
+
+template <has_fields T>
+void write(buffer& out, const T& value, std::endian order = std::endian::little);
 
 template <typename T, std::size_t N>
     requires(N > 0)
