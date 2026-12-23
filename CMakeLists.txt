@@ -29,3 +29,21 @@ install(EXPORT bserialTargets
     NAMESPACE bserial::
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/bserial
 )
+
+include(CMakePackageConfigHelpers)
+
+configure_package_config_file(cmake/bserialConfig.cmake.in
+    ${CMAKE_CURRENT_BINARY_DIR}/bserialConfig.cmake
+    INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/bserial
+)
+
+write_basic_package_version_file(${CMAKE_CURRENT_BINARY_DIR}/bserialConfigVersion.cmake
+    COMPATIBILITY SameMinorVersion
+    ARCH_INDEPENDENT
+)
+
+install(FILES
+    ${CMAKE_CURRENT_BINARY_DIR}/bserialConfig.cmake
+    ${CMAKE_CURRENT_BINARY_DIR}/bserialConfigVersion.cmake
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/bserial
+)
