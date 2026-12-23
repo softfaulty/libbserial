@@ -1,5 +1,4 @@
 #pragma once
 
-namespace bserial {
-
-}
+#include "bserial/core/buffer.hpp"
+#include "bserial/core/writer.hpp"
