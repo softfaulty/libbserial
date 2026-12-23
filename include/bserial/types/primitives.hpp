@@ -1,9 +1,10 @@
 #pragma once
 
+#include <algorithm>
+#include <array>
+#include <bit>
 #include <concepts>
 #include <cstddef>
-#include <cstring>
-#include <span>
 #include <stdexcept>
 
 #include "bserial/core/buffer.hpp"
@@ -16,24 +17,35 @@ namespace bserial {
 template <typename T>
 concept primitive = std::integral<T> || std::same_as<T, float> || std::same_as<T, double>;
 
-template <primitive T> void write(buffer& out, T value) {
-    write_bytes(out, std::as_bytes(std::span(&value, 1)));
+template <primitive T> void write(buffer& out, T value, std::endian order = std::endian::little) {
+    auto bytes = std::bit_cast<std::array<std::byte, sizeof(T)>>(value);
+    if (order != std::endian::native) {
+        std::ranges::reverse(bytes);
+    }
+
+    write_bytes(out, bytes);
 }
 
-template <primitive T> T read(reader& in) {
-    const auto start = in.position();
-    const auto bytes = in.read_bytes(sizeof(T));
+template <primitive T> T read(reader& in, std::endian order = std::endian::little) {
+    auto pos = in.position();
+    auto bytes = in.read_bytes(sizeof(T));
 
     if constexpr (std::same_as<T, bool>) {
         if (bytes[0] > std::byte{1}) {
-            in.seek(start);
+            in.seek(pos);
             throw std::runtime_error("bserial: invalid bool");
         }
     }
 
-    T value;
-    std::memcpy(&value, bytes.data(), sizeof(T));
-    return value;
+    std::array<std::byte, sizeof(T)> tmp;
+
+    if (order == std::endian::native) {
+        std::ranges::copy(bytes, tmp.begin());
+    } else {
+        std::ranges::reverse_copy(bytes, tmp.begin());
+    }
+
+    return std::bit_cast<T>(tmp);
 }
 
 }
