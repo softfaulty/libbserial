@@ -10,6 +10,15 @@
 
 namespace bserial {
 
+namespace detail {
+
+inline bool overlaps(const buffer& out, std::span<const std::byte> bytes) {
+    const auto less = std::less<>{};
+    return !less(bytes.data(), out.data()) && less(bytes.data(), out.data() + out.size());
+}
+
+}
+
 inline void write_bytes(buffer& out, std::span<const std::byte> bytes) {
     if (bytes.empty()) {
         return;
@@ -20,13 +29,11 @@ inline void write_bytes(buffer& out, std::span<const std::byte> bytes) {
         throw std::length_error("bserial: buffer too large");
     }
 
-    const auto* data = out.data();
     const auto* src = bytes.data();
 
     // save the offset just in case the resize moves the buffer
-    const auto less = std::less<>{};
-    bool internal = !less(src, data) && less(src, data + size);
-    auto offset = internal ? src - data : 0;
+    bool internal = detail::overlaps(out, bytes);
+    auto offset = internal ? src - out.data() : 0;
 
     out.resize(size + bytes.size());
 

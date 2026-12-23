@@ -4,3 +4,4 @@
 #include "bserial/core/reader.hpp"
 #include "bserial/core/writer.hpp"
 #include "bserial/types/primitives.hpp"
+#include "bserial/types/strings.hpp"
