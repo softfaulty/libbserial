@@ -10,8 +10,7 @@
 <p align="center">
   <a href="#setup">setup</a> ·
   <a href="docs/serialization.md">docs</a> ·
-  <a href="examples/">examples</a> ·
-  <a href="ROADMAP.md">roadmap</a>
+  <a href="examples/">examples</a>
 </p>
 
 libbserial is a small binary serialization library for C++20.
@@ -56,6 +55,8 @@ c++ -std=c++20 -Iinclude examples/basic.cpp -o example
 ```
 
 ## examples
+
+the examples build with GCC and Clang on Linux, MSVC on Windows and Apple Clang on macOS.
 
 | file                                          | covers                                             |
 | --------------------------------------------- | -------------------------------------------------- |
