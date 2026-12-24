@@ -17,13 +17,15 @@ you supply the type when reading because there's no type information in the buff
 
 here's the [README example](../README.md) broken down by offset. the id is a `std::uint16_t` and the text is a `std::string`.
 
-| offset  | bytes                     | what they mean             |
-| :------ | :------------------------ | :------------------------- |
-| `00–01` | `34 12`                   | the id, `0x1234`           |
-| `02–09` | `02 00 00 00 00 00 00 00` | the string is 2 bytes long |
-| `0a–0b` | `68 69`                   | `hi`                       |
+| offset  | bytes   | what they mean             |
+| :------ | :------ | :------------------------- |
+| `00–01` | `34 12` | the id, `0x1234`           |
+| `02`    | `02`    | the string is 2 bytes long |
+| `03–04` | `68 69` | `hi`                       |
 
-the middle 8 bytes store the length as a `std::uint64_t`. even an empty string takes up those 8 bytes.
+strings and buffers store a byte count. vectors store an element count. both use unsigned LEB128, which takes 1 to 10 bytes for a `std::uint64_t`. each byte holds 7 bits, starting with the least significant bits. the high bit means another byte follows.
+
+counts from 0 to 127 fit in one byte. 128 is `80 01` and 300 is `ac 02`. the reader rejects counts that exceed 64 bits or use more bytes than necessary.
 
 little endian is the default. to use big endian, pass the same order both ways.
 
@@ -32,7 +34,7 @@ auto bytes = bserial::serialize(std::uint16_t{0x1234}, std::endian::big);
 auto id = bserial::deserialize<std::uint16_t>(bytes, std::endian::big);
 ```
 
-that gives you `12 34`. byte order applies to individual numbers, including length prefixes. the characters in a string stay in order.
+that gives you `12 34`. changing byte order leaves length prefixes and string contents unchanged.
 
 ## supported types
 
@@ -48,7 +50,7 @@ use fixed-width integers like `std::uint32_t` if the same file needs to work on 
 
 you can also write a `std::string_view` or a `std::span<const std::byte>` and read it back as a `std::string` or `bserial::buffer`.
 
-length prefixes are always 8 bytes on platforms with 8-bit bytes. strings store the bytes as supplied, including embedded zeros, with no extra null terminator. `long double` isn't supported.
+strings store the bytes as supplied, including embedded zeros, with no extra null terminator. `long double` isn't supported.
 
 ## fields
 
@@ -91,7 +93,7 @@ auto id = bserial::read<std::uint16_t>(in);
 auto text = bserial::read<std::string>(in);
 ```
 
-after the first read, `in.position()` is 2. after the string it's 15 (2 + 8 + 5), and `in.remaining()` is 0. use `in.seek(0)` to start over.
+after the first read, `in.position()` is 2. after the string it's 8 (2 + 1 + 5), and `in.remaining()` is 0. use `in.seek(0)` to start over.
 
 the reader and any spans returned by `read_bytes` borrow the original storage. keep the buffer alive and avoid resizing it while you're using them.
 
@@ -109,7 +111,7 @@ auto copy = bserial::read<bserial::buffer>(in);
 auto view = in.read_bytes(2);
 ```
 
-the first write takes 10 bytes. the second takes 2 because you already know how many to read. `copy` owns its bytes and `view` points into `bytes`.
+the first write takes 3 bytes. the second takes 2 because you already know how many to read. `copy` owns its bytes and `view` points into `bytes`.
 
 ## limits and errors
 

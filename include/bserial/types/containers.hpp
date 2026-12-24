@@ -44,7 +44,7 @@ void write(buffer& out, const std::array<T, N>& items, std::endian order = std::
 template <typename T>
     requires detail::is_vector<std::vector<T>>
 void write(buffer& out, const std::vector<T>& items, std::endian order) {
-    write(out, std::uint64_t{items.size()}, order);
+    detail::write_length(out, items.size());
 
     for (const T& item : items) {
         write(out, item, order);
@@ -72,7 +72,7 @@ T read(reader& in, std::endian order = std::endian::little) {
     constexpr auto min_size = primitive<item> ? sizeof(item) : 1;
 
     auto tmp = in.nested();
-    auto count = read<std::uint64_t>(tmp, order);
+    auto count = detail::read_length(tmp);
 
     if (count > tmp.remaining() / min_size) {
         throw error("bserial: count past end of input");

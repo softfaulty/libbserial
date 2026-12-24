@@ -41,7 +41,7 @@ int main() {
 }
 ```
 
-`bytes` is a `std::vector<std::byte>`. in this example it's [12 bytes](docs/serialization.md#byte-layout), including the length of the string.
+`bytes` is a `std::vector<std::byte>`. in this example it's [5 bytes](docs/serialization.md#byte-layout), including the length of the string.
 
 ## setup
 
