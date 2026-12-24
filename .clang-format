@@ -1,9 +1,38 @@
 BasedOnStyle: LLVM
-IndentWidth: 4
-AccessModifierOffset: -4
+Standard: c++20
 ColumnLimit: 100
+
+IndentWidth: 4
+ContinuationIndentWidth: 4
+AccessModifierOffset: -4
+NamespaceIndentation: None
+IndentCaseLabels: true
+UseTab: Never
+
 PointerAlignment: Left
-AllowShortIfStatementsOnASingleLine: Never
-AllowShortFunctionsOnASingleLine: Empty
-FixNamespaceComments: false
+ReferenceAlignment: Pointer
+DerivePointerAlignment: false
+
+BreakBeforeBraces: Attach
 InsertBraces: true
+FixNamespaceComments: false
+
+AllowShortBlocksOnASingleLine: Never
+AllowShortFunctionsOnASingleLine: Empty
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortLambdasOnASingleLine: Inline
+
+BreakTemplateDeclarations: MultiLine
+RequiresClausePosition: OwnLine
+IndentRequiresClause: true
+
+AlignConsecutiveAssignments: None
+AlignConsecutiveDeclarations: None
+AlignTrailingComments: Never
+SpaceBeforeParens: ControlStatements
+SpaceBeforeAssignmentOperators: true
+
+IncludeBlocks: Preserve
+MaxEmptyLinesToKeep: 1
+SeparateDefinitionBlocks: Always
