@@ -43,7 +43,7 @@ inline std::span<const std::byte> read_sized(reader& in, std::endian order) {
         throw error("bserial: length past end of input");
     }
 
-    if (size > tmp.max().size) {
+    if (size > tmp.limit().size) {
         throw error("bserial: length over the limit");
     }
 

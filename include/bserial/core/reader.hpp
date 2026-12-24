@@ -10,7 +10,8 @@ namespace bserial {
 
 struct limits {
     std::size_t depth = 128;
-    std::size_t size = std::numeric_limits<std::size_t>::max();
+    // windows.h defines max as a macro for whatever reason
+    std::size_t size = (std::numeric_limits<std::size_t>::max)();
 };
 
 class reader {
@@ -43,7 +44,7 @@ public:
         return out;
     }
 
-    const limits& max() const {
+    const limits& limit() const {
         return max_;
     }
 

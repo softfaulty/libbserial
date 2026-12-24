@@ -78,7 +78,7 @@ T read(reader& in, std::endian order = std::endian::little) {
         throw error("bserial: count past end of input");
     }
 
-    if (count > tmp.max().size) {
+    if (count > tmp.limit().size) {
         throw error("bserial: count over the limit");
     }
 

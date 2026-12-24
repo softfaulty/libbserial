@@ -1,0 +1,44 @@
+name: ci
+
+on: [push, pull_request]
+
+permissions:
+    contents: read
+
+jobs:
+    build:
+        name: ${{ matrix.name }}
+        runs-on: ${{ matrix.os }}
+
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - name: gcc
+                      os: ubuntu-latest
+                      cxx: g++
+
+                    - name: clang
+                      os: ubuntu-latest
+                      cxx: clang++
+
+                    - name: msvc
+                      os: windows-latest
+                      cxx: cl
+
+                    - name: apple clang
+                      os: macos-latest
+                      cxx: clang++
+
+        env:
+            CXX: ${{ matrix.cxx }}
+            CXXFLAGS: ${{ matrix.cxx == 'cl' && '/W4 /WX' || '-Wall -Wextra -Wpedantic -Werror' }}
+
+        steps:
+            - uses: actions/checkout@v7
+
+            - name: configure
+              run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DBSERIAL_BUILD_EXAMPLES=ON
+
+            - name: build
+              run: cmake --build build --config Release
