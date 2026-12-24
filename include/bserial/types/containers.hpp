@@ -4,10 +4,10 @@
 #include <bit>
 #include <cstddef>
 #include <cstdint>
-#include <stdexcept>
 #include <vector>
 
 #include "bserial/core/buffer.hpp"
+#include "bserial/core/error.hpp"
 #include "bserial/core/reader.hpp"
 #include "bserial/serialization/traits.hpp"
 #include "bserial/types/primitives.hpp"
@@ -71,11 +71,15 @@ T read(reader& in, std::endian order = std::endian::little) {
     using item = typename T::value_type;
     constexpr auto min_size = primitive<item> ? sizeof(item) : 1;
 
-    auto tmp = in;
+    auto tmp = in.nested();
     auto count = read<std::uint64_t>(tmp, order);
 
     if (count > tmp.remaining() / min_size) {
-        throw std::out_of_range("bserial: count past end of input");
+        throw error("bserial: count past end of input");
+    }
+
+    if (count > tmp.max().size) {
+        throw error("bserial: count over the limit");
     }
 
     T items;
@@ -89,7 +93,7 @@ T read(reader& in, std::endian order = std::endian::little) {
         items.push_back(read<item>(tmp, order));
     }
 
-    in = tmp;
+    in.seek(tmp.position());
     return items;
 }
 

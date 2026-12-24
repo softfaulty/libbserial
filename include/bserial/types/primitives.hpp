@@ -5,9 +5,9 @@
 #include <bit>
 #include <concepts>
 #include <cstddef>
-#include <stdexcept>
 
 #include "bserial/core/buffer.hpp"
+#include "bserial/core/error.hpp"
 #include "bserial/core/reader.hpp"
 #include "bserial/core/writer.hpp"
 
@@ -34,7 +34,7 @@ template <primitive T> T read(reader& in, std::endian order = std::endian::littl
     if constexpr (std::same_as<T, bool>) {
         if (bytes[0] > std::byte{1}) {
             in.seek(pos);
-            throw std::runtime_error("bserial: invalid bool");
+            throw error("bserial: invalid bool");
         }
     }
 

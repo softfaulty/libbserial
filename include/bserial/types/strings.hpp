@@ -5,11 +5,11 @@
 #include <cstddef>
 #include <cstdint>
 #include <span>
-#include <stdexcept>
 #include <string>
 #include <string_view>
 
 #include "bserial/core/buffer.hpp"
+#include "bserial/core/error.hpp"
 #include "bserial/core/reader.hpp"
 #include "bserial/core/writer.hpp"
 #include "bserial/types/primitives.hpp"
@@ -36,15 +36,20 @@ inline void write(buffer& out, std::string_view text, std::endian order = std::e
 namespace detail {
 
 inline std::span<const std::byte> read_sized(reader& in, std::endian order) {
-    const auto pos = in.position();
-    auto size = read<std::uint64_t>(in, order);
+    auto tmp = in;
+    auto size = read<std::uint64_t>(tmp, order);
 
-    if (size > in.remaining()) {
-        in.seek(pos);
-        throw std::out_of_range("bserial: length past end of input");
+    if (size > tmp.remaining()) {
+        throw error("bserial: length past end of input");
     }
 
-    return in.read_bytes(static_cast<std::size_t>(size));
+    if (size > tmp.max().size) {
+        throw error("bserial: length over the limit");
+    }
+
+    auto bytes = tmp.read_bytes(static_cast<std::size_t>(size));
+    in = tmp;
+    return bytes;
 }
 
 }
