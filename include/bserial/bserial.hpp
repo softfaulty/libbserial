@@ -10,3 +10,4 @@
 #include "bserial/types/primitives.hpp"
 #include "bserial/types/strings.hpp"
 #include "bserial/types/structs.hpp"
+#include "bserial/version.hpp"

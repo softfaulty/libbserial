@@ -17,6 +17,15 @@ target_include_directories(bserial
         $<INSTALL_INTERFACE:include>
 )
 
+option(BSERIAL_BUILD_EXAMPLES "Build the example programs" OFF)
+
+if(BSERIAL_BUILD_EXAMPLES)
+    foreach(name IN ITEMS basic containers custom_types)
+        add_executable(bserial_${name} examples/${name}.cpp)
+        target_link_libraries(bserial_${name} PRIVATE bserial::bserial)
+    endforeach()
+endif()
+
 include(GNUInstallDirs)
 
 install(DIRECTORY include/
